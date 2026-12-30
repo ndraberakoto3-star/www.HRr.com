@@ -35,6 +35,7 @@
     language: localStorage.getItem('allinone.language') || 'fr',
     currency: localStorage.getItem('allinone.currency') || 'MGA',
     aiHistory: [],
+    conversationStarted: false,
     notes: [],
   };
 
@@ -85,11 +86,18 @@
 
   // ---------- Utilitaires ----------
   async function api(path, { method = 'GET', body } = {}) {
-    const response = await fetch(path, {
-      method,
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    let response;
+    try {
+      response = await fetch(path, {
+        method,
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch {
+      const error = new Error('Serveur ALLINONE injoignable. Vérifie ta connexion puis réessaie.');
+      error.code = 'network_error';
+      throw error;
+    }
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
       const error = new Error(payload.error || `Erreur serveur (${response.status}).`);
@@ -174,8 +182,9 @@
       els.aiStatus.textContent = 'Écris une question avant d’envoyer.';
       return;
     }
-    if (els.conversation.querySelector('.chatline.bot') && state.aiHistory.length === 0) {
-      els.conversation.innerHTML = '';
+    if (!state.conversationStarted) {
+      els.conversation.textContent = '';
+      state.conversationStarted = true;
     }
     appendChat('user', `Vous : ${message}`);
     els.question.value = '';
@@ -195,7 +204,9 @@
       appendChat('bot error', `Assistant indisponible : ${error.message}`);
       els.aiStatus.textContent = error.code === 'ai_not_configured'
         ? 'Assistant IA non configuré : ajoutez LLM_API_KEY dans Settings → Environment variables.'
-        : 'Service IA indisponible.';
+        : error.code === 'network_error'
+          ? 'Serveur ALLINONE injoignable.'
+          : 'Service IA indisponible.';
     } finally {
       els.send.disabled = false;
       els.send.textContent = 'Envoyer';

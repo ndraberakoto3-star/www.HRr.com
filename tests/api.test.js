@@ -351,10 +351,17 @@ test('sécurité : en-têtes, 404 API en JSON et aucune clé API dans le fronten
   assert.equal(unknown.status, 404);
   assert.equal(unknown.data.code, 'unknown_endpoint');
 
+  const secretValue = process.env.LLM_API_KEY;
   for (const file of ['public/index.html', 'public/app.js', 'public/styles.css']) {
     const content = await fs.readFile(new URL(`../${file}`, import.meta.url), 'utf8');
-    assert.doesNotMatch(content, /LLM_API_KEY|sk-[A-Za-z0-9]|Authorization/i, `${file} ne doit contenir aucun secret`);
+    assert.doesNotMatch(content, /Authorization|Bearer\s|process\.env/, `${file} ne doit gérer aucun en-tête ni secret`);
+    assert.doesNotMatch(content, /sk-[A-Za-z0-9_-]{8,}/, `${file} ne doit contenir aucune clé API`);
+    if (secretValue) {
+      assert.equal(content.includes(secretValue), false, `${file} ne doit contenir aucun secret configuré`);
+    }
   }
+  const serverSource = await fs.readFile(new URL('../server/services/ai.js', import.meta.url), 'utf8');
+  assert.match(serverSource, /process\.env\.LLM_API_KEY/, 'la clé reste lue côté serveur uniquement');
 });
 
 test('calculatrice : évalue sans eval et refuse les expressions invalides', async () => {
