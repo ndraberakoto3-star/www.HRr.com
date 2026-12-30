@@ -178,7 +178,10 @@ export function createApp({ store } = {}) {
   // ---------- Assistant IA ----------
   api.post('/ai/ask', async (req, res) => {
     const question = requireText(req.body?.question, 'question', { max: 600 });
-    const result = await askAI(question);
+    const result = await askAI(question, {
+      language: req.body?.language,
+      history: req.body?.history,
+    });
     res.json({ question, ...result });
   });
 

@@ -8,6 +8,7 @@
     user: localStorage.getItem('allinone.user') || 'Utilisateur',
     posts: [],
     notes: [],
+    aiHistory: [],
   };
 
   const els = {
@@ -147,10 +148,18 @@
       els.aiAnswer.textContent = 'Écris une question.';
       return;
     }
+    const uiLanguage = els.language ? els.language.value : 'auto';
+    const language = ['fr', 'mg', 'en'].includes(uiLanguage) ? uiLanguage : 'auto';
     els.aiAnswer.textContent = 'Réflexion en cours...';
     try {
-      const data = await api('/api/ai/ask', { method: 'POST', body: { question } });
+      const data = await api('/api/ai/ask', {
+        method: 'POST',
+        body: { question, language, history: state.aiHistory.slice(-6) },
+      });
       els.aiAnswer.textContent = data.answer;
+      state.aiHistory.push({ role: 'user', content: question }, { role: 'assistant', content: data.answer });
+      if (state.aiHistory.length > 8) state.aiHistory = state.aiHistory.slice(-8);
+      if (els.aiNote && data.model) els.aiNote.textContent = `Assistant connecté (${data.model}).`;
     } catch (error) {
       els.aiAnswer.textContent = error.message;
     }
