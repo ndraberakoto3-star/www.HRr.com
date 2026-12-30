@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#151d35">
+<meta name="description" content="ALLINONE — réseau social, assistant IA, traduction, notes et abonnement Premium dans une seule application.">
+<title>ALLINONE</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<header>
+ <div class="logo">🌍 ALLINONE</div>
+ <button class="ghost-premium" onclick="show('premium')">👑 Premium</button>
+</header>
+
+<main>
+<section id="home">
+ <h2>Bienvenue sur ALLINONE 👋</h2>
+ <p class="muted">Everything you need, in one place.</p>
+
+ <div class="card">
+  <h2>🚀 Explore ALLINONE</h2>
+  <p>Connecte-toi au monde et découvre de nouvelles possibilités.</p>
+  <button onclick="show('social')">Découvrir</button>
+ </div>
+
+ <div class="card">
+  <h2>🤖 AI Assistant</h2>
+  <input id="question" placeholder="Pose une question..." maxlength="600" autocomplete="off">
+  <button id="askBtn" onclick="askAI()">Envoyer</button>
+  <p id="answer" class="answer muted"></p>
+  <small id="aiNote" class="muted">Assistant de démonstration.</small>
+ </div>
+
+ <div class="card">
+  <h2>🌐 Traducteur</h2>
+  <div class="lang-row">
+   <select id="trFrom" aria-label="Langue source">
+    <option value="fr">Français</option>
+    <option value="en">English</option>
+    <option value="mg">Malagasy</option>
+    <option value="es">Español</option>
+   </select>
+   <span class="arrow">→</span>
+   <select id="trTo" aria-label="Langue cible">
+    <option value="en" selected>English</option>
+    <option value="fr">Français</option>
+    <option value="mg">Malagasy</option>
+    <option value="es">Español</option>
+   </select>
+  </div>
+  <textarea id="translation" placeholder="Écris ton texte..." maxlength="500"></textarea>
+  <button id="translateBtn" onclick="translateText()">Traduire</button>
+  <p id="translated" class="answer muted"></p>
+ </div>
+
+ <div class="card">
+  <h2>📚 Learning</h2>
+  <p class="muted">Apprends, découvre et développe tes connaissances.</p>
+  <div class="lesson">
+   <b>Les bases du numérique</b>
+   <span>Comprendre le web, les applications et les données personnelles.</span>
+  </div>
+  <div class="lesson">
+   <b>Langues et communication</b>
+   <span>Entraîne-toi avec le traducteur : une phrase par jour.</span>
+  </div>
+  <div class="lesson">
+   <b>Organisation personnelle</b>
+   <span>Transforme tes idées en notes, puis coche ce qui est terminé.</span>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="row-between">
+   <h2>📅 Organisation</h2>
+   <span id="notesCount" class="muted"></span>
+  </div>
+  <p class="muted">Notes et planification de tes activités.</p>
+  <input id="noteInput" placeholder="Ajouter une note ou une tâche..." maxlength="300" autocomplete="off">
+  <button id="addNoteBtn" onclick="addNote()">Ajouter</button>
+  <ul id="notes" class="notes"></ul>
+ </div>
+</section>
+
+<section id="social" class="hidden">
+ <h2>🌍 Réseau social</h2>
+ <div class="card">
+  <h3>Créer une publication</h3>
+  <textarea id="newPost" placeholder="Quoi de neuf ?" maxlength="500"></textarea>
+  <button id="publishBtn" onclick="publish()">Publier</button>
+ </div>
+ <div class="card">
+  <div class="row-between">
+   <h3>Fil de la communauté</h3>
+   <button class="ghost" onclick="loadPosts()">Rafraîchir</button>
+  </div>
+  <div id="posts">
+   <p class="muted">Chargement du fil...</p>
+  </div>
+ </div>
+</section>
+
+<section id="chat" class="hidden">
+ <h2>💬 Messages</h2>
+ <div class="card">
+  <p class="muted">Ton espace de discussion.</p>
+  <input id="chatTo" placeholder="Nom du destinataire" maxlength="40" autocomplete="off">
+  <textarea id="chatText" placeholder="Ton message..." maxlength="500"></textarea>
+  <button id="sendMsgBtn" onclick="sendMessage()">Envoyer</button>
+  <div id="conversation" class="conversation"></div>
+  <p class="muted">Messagerie partagée sur le serveur ALLINONE, sans comptes sécurisés pour le moment.</p>
+ </div>
+</section>
+
+<section id="profile" class="hidden">
+ <h2>👤 Mon profil</h2>
+ <div class="card">
+  <h3 id="profileTitle">Utilisateur ALLINONE</h3>
+  <p>Compte : <b id="premiumState">Gratuit</b></p>
+  <p id="profileStats" class="muted"></p>
+  <input id="userName" placeholder="Ton nom d'affichage" maxlength="40" autocomplete="off">
+  <button id="saveNameBtn" onclick="saveName()">Enregistrer mon nom</button>
+  <button class="secondary" onclick="show('premium')">Passer Premium</button>
+ </div>
+</section>
+
+<section id="premium" class="hidden">
+ <div class="card premium">
+  <h2>👑 ALLINONE PREMIUM</h2>
+  <h1>10 000 Ar / mois</h1>
+  <p>Profite des fonctionnalités Premium.</p>
+  <ul>
+   <li>Outils avancés</li>
+   <li>Expérience améliorée</li>
+   <li>Fonctionnalités exclusives</li>
+  </ul>
+  <button onclick="show('payment')">S'abonner</button>
+ </div>
+</section>
+
+<section id="payment" class="hidden">
+ <h2>💳 Paiement Premium</h2>
+ <div class="card">
+  <h3>Airtel Money</h3>
+  <p>Montant : 10 000 Ar</p>
+  <input id="msisdn" placeholder="Numéro Airtel Money (ex. 034 00 000 00)" inputmode="tel" maxlength="20" autocomplete="off">
+  <button id="payBtn" onclick="payAirtel()">Payer 10 000 Ar</button>
+  <p id="paymentResult" class="answer muted"></p>
+  <p class="pin-warning">Ne communique jamais ton code PIN. Airtel Money demande confirmation uniquement sur ton téléphone.</p>
+ </div>
+</section>
+
+</main>
+
+<div class="nav">
+ <button class="active" data-section="home" onclick="show('home',this)">🏠 Accueil</button>
+ <button data-section="social" onclick="show('social',this)">🌍 Social</button>
+ <button data-section="chat" onclick="show('chat',this)">💬 Chat</button>
+ <button data-section="profile" onclick="show('profile',this)">👤 Profil</button>
+</div>
+
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
