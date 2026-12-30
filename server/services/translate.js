@@ -1,16 +1,34 @@
 const ENDPOINT = 'https://api.mymemory.translated.net/get';
-const SUPPORTED = new Set(['fr', 'en', 'mg', 'es']);
+
+export const SUPPORTED_LANGUAGES = ['fr', 'en', 'mg', 'es', 'de', 'pt', 'ar', 'zh', 'ja', 'sw'];
+const SUPPORTED = new Set(SUPPORTED_LANGUAGES);
 
 /** Traduction réelle via l'API publique MyMemory (aucune clé requise). */
-export async function translateText({ text, from = 'fr', to = 'en' }) {
-  if (!SUPPORTED.has(from) || !SUPPORTED.has(to)) {
-    const error = new Error('Langue non prise en charge (fr, en, mg, es).');
+export async function translateText({ text, from = 'auto', to = 'en' }) {
+  const source = String(from || 'auto').toLowerCase();
+  const target = String(to || '').toLowerCase();
+
+  if (!SUPPORTED.has(target)) {
+    const error = new Error(`Langue cible non prise en charge (${SUPPORTED_LANGUAGES.join(', ')}).`);
     error.status = 400;
     error.code = 'translation_bad_language';
     throw error;
   }
+  if (source !== 'auto' && !SUPPORTED.has(source)) {
+    const error = new Error(`Langue source non prise en charge (${SUPPORTED_LANGUAGES.join(', ')}, ou détection auto).`);
+    error.status = 400;
+    error.code = 'translation_bad_language';
+    throw error;
+  }
+  if (source !== 'auto' && source === target) {
+    const error = new Error('Choisis deux langues différentes.');
+    error.status = 400;
+    error.code = 'translation_same_language';
+    throw error;
+  }
 
-  const url = `${ENDPOINT}?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(`${from}|${to}`)}`;
+  const pair = source === 'auto' ? `autodetect|${target}` : `${source}|${target}`;
+  const url = `${ENDPOINT}?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(pair)}`;
 
   let response;
   try {
@@ -34,5 +52,11 @@ export async function translateText({ text, from = 'fr', to = 'en' }) {
     throw error;
   }
 
-  return { translated, from, to, provider: 'mymemory' };
+  return {
+    translated,
+    from: source,
+    to: target,
+    detected: source === 'auto' ? payload?.responseData?.detectedLanguage || null : source,
+    provider: 'mymemory',
+  };
 }

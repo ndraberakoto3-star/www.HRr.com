@@ -10,7 +10,7 @@ const SEED_POST = {
 };
 
 function emptyDb() {
-  return { posts: [SEED_POST], messages: [], notes: [], users: {} };
+  return { posts: [SEED_POST], messages: [], notes: [], users: {}, payments: [] };
 }
 
 function normalize(raw) {
@@ -21,6 +21,7 @@ function normalize(raw) {
     messages: Array.isArray(data.messages) ? data.messages : [],
     notes: Array.isArray(data.notes) ? data.notes : [],
     users: data.users && typeof data.users === 'object' ? data.users : {},
+    payments: Array.isArray(data.payments) ? data.payments : [],
   };
 }
 
