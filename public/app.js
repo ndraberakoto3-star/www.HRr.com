@@ -248,6 +248,8 @@ async function addNote() {
   try {
     await api('/api/notes', { method: 'POST', body: { owner: state.user, text: value } });
     els.noteInput.value = '';
+    await loadNotes();
+    toast('Note ajoutée.');
   } catch (error) {
     toast(error.message);
   }
@@ -273,11 +275,6 @@ async function deleteNote(id) {
   }
 }
 
-async function refreshNotes() {
-  await loadNotes();
-  renderNotes();
-}
-window.addNote = () => addNote().then(refreshNotes);
 
 /* ---------------- Messagerie ---------------- */
 
