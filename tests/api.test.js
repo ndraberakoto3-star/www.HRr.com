@@ -121,7 +121,7 @@ test('profil : premium faux par défaut et statistiques', async () => {
   assert.equal(created.status, 200);
   assert.equal(created.data.profile.premium, false);
   assert.equal(created.data.profile.stats.posts, 1);
-  assert.equal(created.data.profile.stats.messages, 2);
+  assert.equal(created.data.profile.stats.messages, 1, 'seuls les messages envoyés par Fanja sont comptés');
 
   const fetched = await call('GET', '/api/profile?name=Fanja');
   assert.equal(fetched.data.profile.name, 'Fanja');

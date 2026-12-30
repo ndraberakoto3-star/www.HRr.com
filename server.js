@@ -219,9 +219,9 @@ export function createApp({ store } = {}) {
   // eslint-disable-next-line no-unused-vars
   app.use((error, req, res, next) => {
     const status = Number(error?.status) || 500;
-    if (status >= 500) console.error('[ALLINONE]', error);
+    if (!error?.status) console.error('[ALLINONE]', error);
     res.status(status).json({
-      error: status >= 500 && !error?.status ? 'Erreur interne du serveur.' : error.message,
+      error: error?.status ? error.message : 'Erreur interne du serveur.',
       code: error?.code || 'server_error',
     });
   });
