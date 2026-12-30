@@ -1,65 +1,58 @@
-# ALLINONE 🌍
+# ALLINONE GLOBAL
 
-Application web mobile-first en français : réseau social, assistant IA, traducteur, notes d'organisation, profil et abonnement Premium (Airtel Money).
+Application full-stack en français : réseau social, assistant IA, traduction, notes,
+calculatrice, conversion de devise et abonnement Premium (MVola).
 
-## Stack
+- **Serveur** : Node.js + Express 5, stockage JSON (`data/db.json`, chemin surchargeable par `DATA_FILE`).
+- **Client** : HTML/CSS/JS léger servi par le serveur ; `npm run build` copie `public/` vers `dist/`.
 
-- Node.js (ESM) + Express : un seul serveur sert le client et l'API sur `0.0.0.0:$PORT`.
-- Stockage : fichier JSON (`data/db.json`, chemin surchargeable via `DATA_FILE`), écritures atomiques et sérialisées.
-- Client : HTML/CSS/JS statiques dans `public/`, copiés dans `dist/` par `npm run build`.
+## Lancer localement
 
-## Scripts
-
-| Commande | Rôle |
-| --- | --- |
-| `npm run build` | Copie `public/` vers `dist/` |
-| `npm start` | Démarre le serveur (port `PORT`, défaut 3000) |
-| `npm test` | Tests API avec `node --test` |
+```bash
+npm install
+npm run build
+npm start          # http://localhost:3000
+npm test           # tests API (node --test)
+```
 
 ## API
 
-| Méthode | Route | Description |
+| Méthode | Route | Rôle |
 | --- | --- | --- |
-| GET | `/api/health` | État des intégrations (IA, traduction, paiement) |
-| GET | `/api/posts` | Fil du réseau social (plus récent d'abord) |
-| POST | `/api/posts` | Publier `{ author, text }` |
-| POST | `/api/posts/:id/like` | Liker une publication |
-| GET | `/api/notes?owner=` | Notes d'un utilisateur |
-| POST | `/api/notes` | Créer `{ owner, text }` |
-| PATCH | `/api/notes/:id` | Cocher/décocher `{ owner, done }` |
-| DELETE | `/api/notes/:id?owner=` | Supprimer une note |
-| GET | `/api/messages?user=&with=` | Conversation entre deux utilisateurs |
-| POST | `/api/messages` | Envoyer `{ from, to, text }` |
-| GET / POST | `/api/profile` | Lire / enregistrer `{ name }` |
-| POST | `/api/ai/ask` | Question à l'assistant `{ question }` |
-| POST | `/api/translate` | Traduire `{ text, from, to }` (fr, en, mg, es) |
-| POST | `/api/payments/airtel` | Initier un paiement Premium `{ name, msisdn }` |
+| GET | `/api/health` |État du serveur, de l'IA, de la traduction, des devises et de MVola |
+| GET/POST | `/api/posts` | Fil partagé, publications |
+| POST | `/api/posts/:id/like` | Like persistant |
+| GET/POST | `/api/notes` | Notes personnelles (`owner`) |
+| PATCH/DELETE | `/api/notes/:id` | Cocher / supprimer une note (`owner`) |
+| GET/POST | `/api/messages` | Messagerie entre utilisateurs |
+| GET/POST | `/api/profile` | Profil, statut Premium et statistiques |
+| POST | `/api/ai/ask` | Assistant IA (via `LLM_API_KEY`) |
+| POST | `/api/translate` | Traduction réelle MyMemory (10 langues, source `auto`) |
+| POST | `/api/calc` | Calculatrice arithmétique sécurisée (sans `eval`) |
+| GET | `/api/rates?currency=EUR` | Conversion du prix de référence 10 000 MGA (open.er-api.com) |
+| GET | `/api/payments/mvola?name=` | Configuration MVola + paiements déclarés |
+| POST | `/api/payments/mvola/declare` | Déclare un paiement (référence de transaction) — n'active rien |
+| POST | `/api/payments/mvola/confirm` | Confirmation administrateur (`x-admin-token`) — active 30 jours Premium |
 
-## Variables d'environnement
+## Configuration (Settings → Environment variables)
 
-| Variable | Requise | Rôle |
-| --- | --- | --- |
-| `LLM_API_KEY` | Non | Clé du fournisseur compatible OpenAI pour l'assistant IA |
-| `LLM_MODEL` | Non | Modèle utilisé (défaut `gpt-4o-mini`) |
-| `LLM_BASE_URL` | Non | URL de base compatible OpenAI (défaut `https://api.openai.com/v1`) |
-| `AIRTEL_MONEY_CLIENT_ID` | Non | Identifiant OAuth2 Airtel Africa |
-| `AIRTEL_MONEY_CLIENT_SECRET` | Non | Secret OAuth2 Airtel Africa |
-| `AIRTEL_MONEY_COUNTRY` | Non | Pays Airtel (défaut `MG`) |
-| `AIRTEL_MONEY_CURRENCY` | Non | Devise (défaut `MGA`) |
-| `AIRTEL_MONEY_BASE_URL` | Non | URL de l'API Airtel (défaut `https://openapi.airtel.africa`) |
-| `DATA_FILE` | Non | Chemin du fichier de données (défaut `data/db.json`) |
-| `PORT` | Non | Port d'écoute (défaut `3000`) |
+| Variable | Rôle |
+| --- | --- |
+| `LLM_API_KEY` | Active l'assistant IA (sinon 503 explicite `ai_not_configured`) |
+| `LLM_MODEL`, `LLM_BASE_URL` | Optionnels, modèle / endpoint compatible OpenAI |
+| `PAYMENT_ADMIN_TOKEN` | Jeton pour confirmer un paiement MVola (`/api/payments/mvola/confirm`) |
+| `MVOLA_RECEIVING_NUMBER` | Optionnel, numéro de réception MVola (défaut `0344072030`) |
 
-Ajoutez ces variables dans **Settings → Environment variables** de l'application déployée.
+La traduction (MyMemory) et la conversion de devise (open.er-api.com) fonctionnent sans clé.
 
-Comportement sans clés :
+## Paiement MVola
 
-- Assistant IA → `503` avec `code: "ai_not_configured"` (aucune réponse simulée).
-- Paiement Airtel Money → `503` avec `code: "payments_not_configured"` (aucun faux succès).
-- Traduction → API publique MyMemory, aucune clé requise (quota gratuit limité).
+1. L'utilisateur paie 10 000 MGA au numéro de réception affiché, puis déclare la référence
+   de sa transaction (`POST /api/payments/mvola/declare`).
+2. Le paiement est enregistré en `pending_confirmation` ; **aucun Premium n'est activé**.
+3. Un administrateur confirme la transaction avec `POST /api/payments/mvola/confirm`
+   et l'en-tête `x-admin-token`. L'abonnement Premium est alors activé pour 30 jours.
 
-## Limites connues
-
-- Les identités sont des noms d'affichage choisis par l'utilisateur (pas de comptes ni de mots de passe) : la messagerie et le profil sont donc ouverts à toute personne connaissant un nom.
-- L'activation Premium après paiement confirmé n'est pas branchée (nécessite un callback Airtel signé) ; le profil reste « Gratuit ».
-- Le stockage JSON suppose un système de fichiers persistant ; sur une offre sans disque persistant, les données sont perdues au redéploiement.
+Aucune transaction inventée : sans jeton administrateur configuré, la confirmation répond
+503 `payments_confirmation_not_configured`. Le service MVola n'étant pas connecté par API
+(identifiants marchands), la confirmation reste manuelle et tracée.
