@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10182f">
+<title>ALLINONE GLOBAL</title>
+<style>
+:root{--bg:#0b1120;--panel:#151f38;--panel2:#202d4e;--accent:#7968f5;--text:#f4f6ff;--muted:#a8b4d0;--border:#2b3a5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#111a30;border-bottom:1px solid var(--border);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:21px;font-weight:800;color:#a99cff;letter-spacing:.5px}
+.logo span{color:white}
+select,input,textarea{font:inherit}
+select{background:var(--panel2);color:white;border:1px solid var(--border);padding:10px;border-radius:10px}
+nav{display:flex;gap:7px;padding:11px;background:#10182c;overflow-x:auto;position:sticky;top:57px;z-index:9}
+nav button{white-space:nowrap;background:var(--panel2);color:white;border:0;padding:11px 14px;border-radius:10px}
+nav button.active{background:var(--accent)}
+main{max-width:950px;margin:auto;padding:16px}
+section{display:none}
+section.active{display:block}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:18px;margin:12px 0}
+.hero{padding:25px;background:linear-gradient(135deg,#29245f,#172e50);border:0}
+h1{font-size:26px;margin-top:5px}
+h2{font-size:19px;color:#b7b0ff}
+p{color:#c5cfe4;line-height:1.55}
+button{cursor:pointer;font:inherit}
+.primary{background:var(--accent);color:white;border:0;border-radius:10px;padding:12px 16px}
+.secondary{background:var(--panel2);color:white;border:1px solid var(--border);border-radius:10px;padding:10px 13px}
+.danger{background:#642d42;color:white;border:0;border-radius:9px;padding:9px 12px}
+input,textarea{width:100%;padding:13px;margin:7px 0;background:#0c1428;color:white;border:1px solid var(--border);border-radius:10px}
+textarea{min-height:100px;resize:vertical}
+label{display:block;color:var(--muted);font-size:13px;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--panel2);color:white;border:1px solid var(--border);border-radius:13px;padding:20px 8px;text-align:center}
+.tile strong{display:block;margin-top:8px}
+.stat{font-size:25px;font-weight:bold;color:#a99cff}
+.item{background:#1b2845;border:1px solid var(--border);padding:13px;border-radius:11px;margin:9px 0;overflow-wrap:anywhere}
+.item p{margin:7px 0}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.small{font-size:12px;color:var(--muted)}
+.muted{color:var(--muted)}
+.result{background:#0c1428;padding:13px;border-radius:10px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{min-width:0}
+.row input{flex:1}
+hr{border:0;border-top:1px solid var(--border);margin:18px 0}
+footer{text-align:center;padding:28px;color:var(--muted);font-size:12px}
+.empty{text-align:center;color:var(--muted);padding:20px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">ALLINONE <span>GLOBAL</span></div>
+ <select id="lang" onchange="setLanguage()">
+  <option value="fr">🇫🇷 FR</option>
+  <option value="mg">🇲🇬 MG</option>
+  <option value="en">🇬🇧 EN</option>
+ </select>
+</header>
+
+<nav id="nav">
+ <button class="active" data-page="home" onclick="go('home',this)">Accueil</button>
+ <button data-page="search" onclick="go('search',this)">Recherche</button>
+ <button data-page="history" onclick="go('history',this)">Historique</button>
+ <button data-page="tasks" onclick="go('tasks',this)">Tâches</button>
+ <button data-page="notes" onclick="go('notes',this)">Notes</button>
+ <button data-page="agenda" onclick="go('agenda',this)">Agenda</button>
+ <button data-page="budget" onclick="go('budget',this)">Budget</button>
+ <button data-page="tools" onclick="go('tools',this)">Outils</button>
+ <button data-page="dictionary" onclick="go('dictionary',this)">Dictionnaire</button>
+ <button data-page="settings" onclick="go('settings',this)">Paramètres</button>
+</nav>
+
+<main>
+
+<section id="home" class="active">
+ <div class="card hero">
+  <p>🌍 TON ESPACE NUMÉRIQUE</p>
+  <h1>Bienvenue sur ALLINONE</h1>
+  <p>Organise ta journée, apprends, fais tes calculs et retrouve tes recherches dans une seule application.</p>
+  <button class="primary" onclick="go('tasks')">Commencer ma journée</button>
+ </div>
+ <div class="grid">
+  <button class="tile" onclick="go('search')">🔎<strong>Recherche</strong></button>
+  <button class="tile" onclick="go('history')">🕘<strong>Historique</strong></button>
+  <button class="tile" onclick="go('tasks')">✅<strong>Mes tâches</strong></button>
+  <button class="tile" onclick="go('notes')">📝<strong>Notes</strong></button>
+  <button class="tile" onclick="go('agenda')">📅<strong>Agenda</strong></button>
+  <button class="tile" onclick="go('budget')">💰<strong>Budget</strong></button>
+  <button class="tile" onclick="go('tools')">🧮<strong>Calculatrice</strong></button>
+  <button class="tile" onclick="go('dictionary')">📖<strong>Dictionnaire</strong></button>
+  <button class="tile" onclick="go('settings')">⚙️<strong>Paramètres</strong></button>
+ </div>
+ <div class="card">
+  <h2>Résumé de ton espace</h2>
+  <div class="grid">
+   <div><div class="stat" id="homeTasks">0</div><p>Tâches à faire</p></div>
+   <div><div class="stat" id="homeNotes">0</div><p>Notes enregistrées</p></div>
+   <div><div class="stat" id="homeHistory">0</div><p>Recherches</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="search">
+ <div class="card">
+  <h1>🔎 Recherche Internet</h1>
+  <p>Recherche des informations sur le Web. Tes recherches seront ajoutées automatiquement à l'historique.</p>
+  <form onsubmit="event.preventDefault();searchWeb()">
+   <input id="searchQuery" placeholder="Que veux-tu rechercher ?" required>
+   <button class="primary" type="submit">Rechercher sur Internet</button>
+  </form>
+  <p class="small">La recherche ouvre les résultats dans ton navigateur.</p>
+ </div>
+</section>
+
+<section id="history">
+ <div class="card">
+  <h1>🕘 Historique</h1>
+  <input id="historySearch" placeholder="Filtrer l'historique..." oninput="renderHistory()">
+  <div id="historyList"></div>
+  <button class="danger" onclick="clearHistory()">Effacer tout l'historique</button>
+ </div>
+</section>
+
+<section id="tasks">
+ <div class="card">
+  <h1>✅ Mes tâches</h1>
+  <p>Organise les choses que tu dois faire.</p>
+  <input id="taskInput" placeholder="Exemple : Réviser les mathématiques">
+  <label>Date limite</label>
+  <input type="date" id="taskDate">
+  <button class="primary" onclick="addTask()">Ajouter une tâche</button>
+  <div id="taskList"></div>
+ </div>
+</section>
+
+<section id="notes">
+ <div class="card">
+  <h1>📝 Mes notes</h1>
+  <input id="noteTitle" placeholder="Titre de la note">
+  <textarea id="noteText" placeholder="Écris tes idées ici..."></textarea>
+  <button class="primary" onclick="saveNote()">Enregistrer la note</button>
+  <div id="noteList"></div>
+ </div>
+</section>
+
+<section id="agenda">
+ <div class="card">
+  <h1>📅 Agenda</h1>
+  <input id="eventTitle" placeholder="Nom de l'événement">
+  <label>Date et heure</label>
+  <input type="datetime-local" id="eventDate">
+  <button class="primary" onclick="addEvent()">Ajouter à l'agenda</button>
+  <div id="eventList"></div>
+ </div>
+</section>
+
+<section id="budget">
+ <div class="card">
+  <h1>💰 Gestion de budget</h1>
+  <p>Enregistre tes revenus et tes dépenses.</p>
+  <input id="moneyLabel" placeholder="Description">
+  <input id="moneyAmount" type="number" min="1" placeholder="Montant en Ariary">
+  <select id="moneyType">
+   <option value="in">Revenu</option>
+   <option value="out">Dépense</option>
+  </select>
+  <button class="primary" onclick="addMoney()">Enregistrer</button>
+  <hr>
+  <p>Solde calculé</p>
+  <div class="stat" id="balance">0 Ar</div>
+  <div id="moneyList"></div>
+ </div>
+</section>
+
+<section id="tools">
+ <div class="card">
+  <h1>🧮 Calculatrice</h1>
+  <input id="calcInput" placeholder="Exemple : (25 + 15) × 2">
+  <button class="primary" onclick="calculate()">Calculer</button>
+  <div class="result" id="calcResult">Résultat</div>
+  <p class="small">Utilise +, -, *, /, les parenthèses et les nombres décimaux.</p>
+ </div>
+ <div class="card">
+  <h2>📏 Conversion de longueur</h2>
+  <input id="lengthValue" type="number" placeholder="Valeur">
+  <select id="lengthUnit">
+   <option value="1000">Kilomètres vers mètres</option>
+   <option value="0.001">Mètres vers kilomètres</option>
+   <option value="100">Mètres vers centimètres</option>
+   <option value="0.01">Centimètres vers mètres</option>
+  </select>
+  <button class="primary" onclick="convertLength()">Convertir</button>
+  <div id="lengthResult" class="result">Résultat</div>
+ </div>
+</section>
+
+<section id="dictionary">
+ <div class="card">
+  <h1>📖 Dictionnaire français</h1>
+  <input id="dictWord" placeholder="Écris un mot">
+  <button class="primary" onclick="dictionarySearch()">Chercher</button>
+  <div id="dictResult" class="result">La définition apparaîtra ici.</div>
+  <p class="small">Connexion Internet nécessaire pour consulter les définitions.</p>
+ </div>
+</section>
+
+<section id="settings">
+ <div class="card">
+  <h1>⚙️ Paramètres</h1>
+  <h2>Profil local</h2>
+  <input id="userName" placeholder="Ton nom">
+  <input id="userEmail" type="email" placeholder="Adresse e-mail (facultatif)">
+  <button class="primary" onclick="saveProfile()">Enregistrer mon profil</button>
+  <p id="profileStatus"></p>
+  <hr>
+  <h2>Stockage</h2>
+  <p>Les notes, tâches, agenda, budget et historique sont conservés localement sur cet appareil.</p>
+  <button class="secondary" onclick="exportData()">Exporter mes données</button>
+  <button class="secondary" onclick="document.getElementById('importFile').click()">Importer une sauvegarde</button>
+  <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importData(event)">
+  <hr>
+  <h2>Réinitialisation</h2>
+  <button class="danger" onclick="resetApp()">Effacer toutes les données</button>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ ALLINONE GLOBAL · Version 5.0<br>
+ Un seul espace, plusieurs possibilités.
+</footer>
+
+<script>
+const STORAGE_KEY='ALLINONE_GLOBAL_V5';
+const emptyData=()=>({
+ history:[],tasks:[],notes:[],events:[],budget:[],profile:{}
+});
+let db=emptyData();
+
+function loadData(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+  if(saved&&typeof saved==='object'){
+   db={...emptyData(),...saved};
+  }
+ }catch(e){console.warn('Lecture impossible',e)}
+ renderAll();
+}
+function saveData(){
+ try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(db));
+  updateHome();
+  return true;
+ }catch(e){
+  alert('Sauvegarde impossible. Vérifie le stockage de ton appareil.');
+  return false;
+ }
+}
+function go(id,btn){
+ document.querySelectorAll('main section').forEach(x=>x.classList.remove('active'));
+ const target=document.getElementById(id);
+ if(!target)return;
+ target.classList.add('active');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ const navButton=btn||document.querySelector('[data-page="'+id+'"]');
+ if(navButton)navButton.classList.add('active');
+ if(id==='history')renderHistory();
+}
+function addHistory(type,query,url){
+ db.history.unshift({
+  id:Date.now()+Math.random(),
+  type,query,url:url||'',
+  date:new Date().toLocaleString()
+ });
+ db.history=db.history.slice(0,500);
+ saveData();
+}
+function searchWeb(){
+ const input=document.getElementById('searchQuery');
+ const q=input.value.trim();
+ if(!q)return;
+ const url='https://www.google.com/search?q='+encodeURIComponent(q);
+ addHistory('Recherche Internet',q,url);
+ input.value='';
+ window.open(url,'_blank','noopener');
+}
+function renderHistory(){
+ const box=document.getElementById('historyList');
+ const filter=(document.getElementById('historySearch').value||'').toLowerCase();
+ box.innerHTML='';
+ const rows=db.history.filter(x=>(x.query+' '+x.type).toLowerCase().includes(filter));
+ if(!rows.length){box.innerHTML='<div class="empty">Aucun historique trouvé.</div>';return}
+ rows.forEach(x=>{
+  const item=document.createElement('div');item.className='item';
+  const title=document.createElement('b');title.textContent=x.query;
+  const meta=document.createElement('p');meta.className='small';meta.textContent=x.type+' · '+x.date;
+  const actions=document.createElement('div');actions.className='actions';
+  const open=document.createElement('button');open.className='secondary';open.textContent='Ouvrir';
+  open.onclick=()=>{if(x.url)window.open(x.url,'_blank','noopener');else{document.getElementById('searchQuery').value=x.query;go('search')}};
+  const del=document.createElement('button');del.className='danger';del.textContent='Supprimer';
+  del.onclick=()=>{db.history=db.history.filter(y=>y.id!==x.id);saveData();renderHistory()};
+  actions.append(open,del);item.append(title,meta,actions);box.append(item);
+ });
+}
+function clearHistory(){
+ if(!confirm('Veux-tu vraiment supprimer tout ton historique ?'))return;
+ db.history=[];saveData();renderHistory();
+}
+function addTask(){
+ const text=document.getElementById('taskInput').value.trim();
+ const date=document.getElementById('taskDate').value;
+ if(!text)return alert('Écris une tâche.');
+ db.tasks.unshift({id:Date.now(),text,date,done:false});
+ document.getElementById('taskInput').value='';
+ document.getElementById('taskDate').value='';
+ saveData();renderTasks();
+}
+function renderTasks(){
+ const box=document.getElementById('taskList');box.innerHTML='';
+ if(!db.tasks.length){box.innerHTML='<div class="empty">Aucune tâche pour le moment.</div>';return}
+ db.tasks.forEach(t=>{
+  const item=document.createElement('div');item.className='item';
+  const line=document.createElement('label');
+  const check=document.createElement('input');check.type='checkbox';check.checked=!!t.done;check.style.width='auto';
+  check.onchange=()=>{t.done=check.checked;saveData();renderTasks()};
+  const title=document.createElement('span');title.textContent=' '+t.text;
+  if(t.done)title.style.textDecoration='line-through';
+  line.append(check,title);
+  const date=document.createElement('p');date.className='small';date.textContent=t.date?'Échéance : '+t.date:'Sans date limite';
+  const del=document.createElement('button');del.className='danger';del.textContent='Supprimer';
+  del.onclick=()=>{db.tasks=db.tasks.filter(x=>x.id!==t.id);saveData();renderTasks()};
+  item.append(line,date,del);box.append(item);
+ });
+}
+function saveNote(){
+ const title=document.getElementById('noteTitle').value.trim()||'Sans titre';
+ const text=document.getElementById('noteText').value.trim();
+ if(!text)return alert('Écris quelque chose.');
+ db.notes.unshift({id:Date.now(),title,text,date:new Date().toLocaleString()});
+ document.getElementById('noteTitle').value='';
+ document.getElementById('noteText').value='';
+ saveData();renderNotes();
+}
+function renderNotes(){
+ const box=document.getElementById('noteList');box.innerHTML='';
+ if(!db.notes.length){box.innerHTML='<div class="empty">Aucune note enregistrée.</div>';return}
+ db.notes.forEach(n=>{
+  const item=document.createElement('div');item.className='item';
+  const title=document.createElement('b');title.textContent=n.title;
+  const body=document.createElement('p');body.textContent=n.text;
+  const date=document.createElement('p');date.className='small';date.textContent=n.date||'';
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='Modifier';
+  edit.onclick=()=>{
+   const updated=prompt('Modifier la note :',n.text);
+   if(updated===null)return;
+   n.text=updated;saveData();renderNotes();
+  };
+  const del=document.createElement('button');del.className='danger';del.textContent='Supprimer';
+  del.onclick=()=>{db.notes=db.notes.filter(x=>x.id!==n.id);saveData();renderNotes()};
+  item.append(title,body,date,edit,del);box.append(item);
+ });
+}
+function addEvent(){
+ const title=document.getElementById('eventTitle').value.trim();
+ const date=document.getElementById('eventDate').value;
+ if(!title||!date)return alert('Remplis le nom et la date.');
+ db.events.push({id:Date.now(),title,date});
+ db.events.sort((a,b)=>a.date.localeCompare(b.date));
+ document.getElementById('eventTitle').value='';
+ document.getElementById('eventDate').value='';
+ saveData();renderEvents();
+}
+function renderEvents(){
+ const box=document.getElementById('eventList');box.innerHTML='';
+ if(!db.events.length){box.innerHTML='<div class="empty">Aucun événement.</div>';return}
+ db.events.forEach(e=>{
+  const item=document.createElement('div');item.className='item';
+  const title=document.createElement('b');title.textContent=e.title;
+  const date=document.createElement('p');date.textContent=new Date(e.date).toLocaleString();
+  const del=document.createElement('button');del.className='danger';del.textContent='Supprimer';
+  del.onclick=()=>{db.events=db.events.filter(x=>x.id!==e.id);saveData();renderEvents()};
+  item.append(title,date,del);box.append(item);
+ });
+}
+function addMoney(){
+ const label=document.getElementById('moneyLabel').value.trim();
+ const amount=Number(document.getElementById('moneyAmount').value);
+ const type=document.getElementById('moneyType').value;
+ if(!label||!Number.isFinite(amount)||amount<=0)return alert('Vérifie les informations.');
+ db.budget.unshift({id:Date.now(),label,amount,type,date:new Date().toLocaleDateString()});
+ document.getElementById('moneyLabel').value='';
+ document.getElementById('moneyAmount').value='';
+ saveData();renderBudget();
+}
+function renderBudget(){
+ const box=document.getElementById('moneyList');box.innerHTML='';
+ let balance=0;
+ db.budget.forEach(x=>{
+  balance+=x.type==='in'?x.amount:-x.amount;
+  const item=document.createElement('div');item.className='item';
+  const title=document.createElement('b');
+  title.textContent=x.label+' : '+(x.type==='in'?'+':'-')+x.amount.toLocaleString()+' Ar';
+  const date=document.createElement('p');date.className='small';date.textContent=x.date;
+  const del=document.createElement('button');del.className='danger';del.textContent='Supprimer';
+  del.onclick=()=>{db.budget=db.budget.filter(y=>y.id!==x.id);saveData();renderBudget()};
+  item.append(title,date,del);box.append(item);
+ });
+ document.getElementById('balance').textContent=balance.toLocaleString()+' Ar';
+}
+function calculate(){
+ const input=document.getElementById('calcInput').value.trim();
+ const out=document.getElementById('calcResult');
+ if(!input||!/^[0-9+\-*/().%\s]+$/.test(input)){out.textContent='Expression invalide.';return}
+ try{
+  const tokens=input.match(/\d+(?:\.\d+)?|[()+\-*/%]/g);
+  if(!tokens||tokens.join('')!==input.replace(/\s/g,''))throw Error();
+  let pos=0;
+  function factor(){
+   const t=tokens[pos++];
+   if(t==='('){const v=expr();if(tokens[pos++]!==')')throw Error();return v}
+   if(t==='-')return -factor();
+   if(t==='+')return factor();
+   const n=Number(t);if(!Number.isFinite(n))throw Error();return n;
+  }
+  function term(){
+   let v=factor();
+   while(['*','/','%'].includes(tokens[pos])){
+    const op=tokens[pos++],b=factor();
+    if((op==='/'||op==='%')&&b===0)throw Error();
+    v=op==='*'?v*b:op==='/'?v/b:v%b;
+   }
+   return v;
+  }
+  function expr(){
+   let v=term();
+   while(tokens[pos]==='+'||tokens[pos]==='-'){
+    const op=tokens[pos++],b=term();v=op==='+'?v+b:v-b;
+   }
+   return v;
+  }
+  const result=expr();
+  if(pos!==tokens.length||!Number.isFinite(result))throw Error();
+  out.textContent=String(result);
+  addHistory('Calculatrice',input+' = '+result);
+ }catch(e){out.textContent='Erreur de calcul.'}
+}
+function convertLength(){
+ const value=Number(document.getElementById('lengthValue').value);
+ const factor=Number(document.getElementById('lengthUnit').value);
+ if(!Number.isFinite(value))return alert('Entre une valeur valide.');
+ const result=value*factor;
+ document.getElementById('lengthResult').textContent=String(result);
+ addHistory('Conversion',value+' × '+factor+' = '+result);
+}
+async function dictionarySearch(){
+ const word=document.getElementById('dictWord').value.trim();
+ const out=document.getElementById('dictResult');
+ if(!word)return;
+ out.textContent='Recherche...';
+ addHistory('Dictionnaire',word);
+ try{
+  const response=await fetch('https://api.dictionaryapi.dev/api/v2/entries/fr/'+encodeURIComponent(word));
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  const meanings=data[0].meanings||[];
+  out.textContent=meanings.map(m=>m.partOfSpeech+' : '+(m.definitions||[]).map(d=>d.definition).join('\n')).join('\n\n')||'Aucune définition trouvée.';
+ }catch(e){out.textContent='Définition indisponible. Vérifie ta connexion Internet.'}
+}
+function saveProfile(){
+ db.profile={
+  name:document.getElementById('userName').value.trim(),
+  email:document.getElementById('userEmail').value.trim()
+ };
+ saveData();
+ document.getElementById('profileStatus').textContent='Profil enregistré sur cet appareil.';
+}
+function updateHome(){
+ document.getElementById('homeTasks').textContent=db.tasks.filter(x=>!x.done).length;
+ document.getElementById('homeNotes').textContent=db.notes.length;
+ document.getElementById('homeHistory').textContent=db.history.length;
+}
+function renderAll(){
+ renderHistory();renderTasks();renderNotes();renderEvents();renderBudget();updateHome();
+ document.getElementById('userName').value=db.profile.name||'';
+ document.getElementById('userEmail').value=db.profile.email||'';
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download='ALLINONE-sauvegarde.json';a.click();
+ URL.revokeObjectURL(url);
+}
+function importData(event){
+ const file=event.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const imported=JSON.parse(reader.result);
+   for(const key of ['history','tasks','notes','events','budget']){
+    if(imported[key]!==undefined&&!Array.isArray(imported[key]))throw Error();
+   }
+   db={...emptyData(),...imported};
+   saveData();renderAll();alert('Sauvegarde importée.');
+  }catch(e){alert('Fichier de sauvegarde invalide.')}
+  event.target.value='';
+ };
+ reader.readAsText(file);
+}
+function resetApp(){
+ if(!confirm('Attention : toutes les données seront supprimées. Continuer ?'))return;
+ db=emptyData();saveData();renderAll();
+}
+const words={
+ fr:{},
+ mg:{},
+ en:{}
+};
+function setLanguage(){
+ const lang=document.getElementById('lang').value;
+ const labels={
+  fr:['Accueil','Recherche','Historique','Tâches','Notes','Agenda','Budget','Outils','Dictionnaire','Paramètres'],
+  mg:['Fandraisana','Fikarohana','Tantara','Asa','Fanamarihana','Agenda','Tetibola','Fitaovana','Rakibolana','Fikirana'],
+  en:['Home','Search','History','Tasks','Notes','Calendar','Budget','Tools','Dictionary','Settings']
+ };
+ document.querySelectorAll('#nav button').forEach((b,i)=>b.textContent=labels[lang][i]);
+}
+loadData();
+</script>
+</body>
+</html>
