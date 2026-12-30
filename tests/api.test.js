@@ -207,7 +207,7 @@ test('paiement MVola : déclaration sans activation, confirmation protégée', a
   assert.equal(declared.status, 201);
   assert.equal(declared.data.payment.status, 'pending_confirmation');
   assert.equal(declared.data.payment.amount, 10000);
-  assert.match(declared.data.message, /confirmé/);
+  assert.match(declared.data.message, /confirmation/);
 
   const stillFree = await call('GET', '/api/profile?name=Fanja');
   assert.equal(stillFree.data.profile.premium, false, 'déclarer un paiement n’active rien');
