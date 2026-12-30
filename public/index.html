@@ -3,42 +3,94 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#10172d">
-<meta name="description" content="ALLINONE GLOBAL — réseau social, assistant IA, traduction, notes, calculatrice et abonnement Premium dans une seule application.">
+<meta name="theme-color" content="#10152d">
+<meta name="description" content="ALLINONE GLOBAL — apprendre, communiquer, traduire et créer dans une seule application.">
 <title>ALLINONE GLOBAL</title>
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 
 <header>
- <div class="logo">🌍 ALLINONE</div>
- <button class="premium-btn" onclick="show('premium')">👑 Premium</button>
+ <div class="logo">ALLINONE ✦</div>
+ <select id="language" aria-label="Langue de l'interface">
+  <option value="fr">🇫🇷 Français</option>
+  <option value="mg">🇲🇬 Malagasy</option>
+  <option value="en">🇬🇧 English</option>
+  <option value="es">🇪🇸 Español</option>
+  <option value="de">🇩🇪 Deutsch</option>
+  <option value="pt">🇵🇹 Português</option>
+  <option value="ar">🇸🇦 العربية</option>
+  <option value="zh">🇨🇳 中文</option>
+  <option value="ja">🇯🇵 日本語</option>
+  <option value="sw">🇰🇪 Kiswahili</option>
+ </select>
 </header>
+
+<nav id="mainNav">
+ <button class="active" data-section="home">🏠 Accueil</button>
+ <button data-section="ai">🤖 Assistant IA</button>
+ <button data-section="translate">🌍 Traduction</button>
+ <button data-section="learn">📚 Apprendre</button>
+ <button data-section="social">👥 Social</button>
+ <button data-section="chat">💬 Chat</button>
+ <button data-section="tools">🧮 Outils</button>
+ <button data-section="premium">⭐ Premium</button>
+ <button data-section="profile">👤 Profil</button>
+</nav>
 
 <main>
 
-<!-- HOME -->
-<section id="home">
- <h2 id="welcome">Bienvenue sur ALLINONE 👋</h2>
- <p class="muted">Everything you need, in one place.</p>
-
+<section id="home" class="active">
  <div class="card">
-  <h2>🌍 ALLINONE GLOBAL</h2>
-  <p>Un seul espace pour apprendre, communiquer et découvrir le monde.</p>
+  <h1 id="welcome">Bienvenue sur ALLINONE 🌍</h1>
+  <p>Une seule application pour apprendre, communiquer, travailler et découvrir le monde.</p>
+  <button class="primary" data-section="ai">Découvrir l'Assistant IA</button>
  </div>
-
- <div class="card">
-  <h3>🤖 AI Assistant</h3>
-  <input id="question" placeholder="Pose une question..." maxlength="600" autocomplete="off">
-  <button onclick="askAI()">Envoyer</button>
-  <p id="aiAnswer" class="answer muted"></p>
-  <small id="aiNote" class="muted">Assistant de démonstration.</small>
+ <div class="grid">
+  <button class="tile" data-section="ai">🤖<br>Assistant IA</button>
+  <button class="tile" data-section="translate">🌍<br>Traduction</button>
+  <button class="tile" data-section="learn">📚<br>Éducation</button>
+  <button class="tile" data-section="social">👥<br>Réseau social</button>
+  <button class="tile" data-section="chat">💬<br>Messages</button>
+  <button class="tile" data-section="tools">🧮<br>Calculatrice</button>
  </div>
+</section>
 
+<section id="ai">
  <div class="card">
-  <h3>🌐 Traducteur</h3>
-  <textarea id="sourceText" placeholder="Écris ton texte..." maxlength="500"></textarea>
-  <select id="targetLanguage" aria-label="Langue cible">
+  <h1>🤖 Assistant IA</h1>
+  <p>Pose tes questions en français, malagasy, anglais ou dans une autre langue.</p>
+  <div id="conversation" class="result chatbox" aria-live="polite">
+   <div class="chatline bot">Écris ton message pour démarrer la conversation.</div>
+  </div>
+  <textarea id="question" placeholder="Écris ton message ici..." maxlength="600"></textarea>
+  <button class="primary" id="send">Envoyer</button>
+  <p class="small" id="aiStatus">Vérification de la configuration de l'assistant...</p>
+ </div>
+</section>
+
+<section id="translate">
+ <div class="card">
+  <h1>🌍 Traducteur</h1>
+  <p>Écris ton texte et choisis les langues.</p>
+  <div class="two-col">
+   <label class="field-label" for="from">Langue source</label>
+   <select id="from">
+    <option value="auto" selected>Détection automatique</option>
+    <option value="fr">Français</option>
+    <option value="mg">Malagasy</option>
+    <option value="en">English</option>
+    <option value="es">Español</option>
+    <option value="de">Deutsch</option>
+    <option value="pt">Português</option>
+    <option value="ar">العربية</option>
+    <option value="zh">中文</option>
+    <option value="ja">日本語</option>
+    <option value="sw">Kiswahili</option>
+   </select>
+  </div>
+  <label class="field-label" for="to">Langue cible</label>
+  <select id="to">
    <option value="en" selected>English</option>
    <option value="fr">Français</option>
    <option value="mg">Malagasy</option>
@@ -50,103 +102,79 @@
    <option value="ja">日本語</option>
    <option value="sw">Kiswahili</option>
   </select>
-  <button onclick="translateText()">Traduire</button>
-  <p id="translationResult" class="answer muted"></p>
+  <textarea id="sourceText" placeholder="Texte à traduire" maxlength="500"></textarea>
+  <button class="primary" id="translateBtn">Traduire</button>
+  <div class="result" id="translation">La traduction apparaîtra ici.</div>
  </div>
+</section>
 
+<section id="learn">
  <div class="card">
-  <h3>📚 Learning</h3>
-  <p class="muted">Développe tes connaissances et découvre de nouvelles compétences.</p>
- </div>
-
- <div class="card">
-  <div class="row-between">
-   <h3>📅 Organisation</h3>
-   <span id="notesCount" class="muted"></span>
+  <h1>📚 Apprentissage</h1>
+  <p>Développe tes connaissances avec ALLINONE.</p>
+  <div class="grid">
+   <button class="tile" data-topic="Mathématiques">📐 Mathématiques</button>
+   <button class="tile" data-topic="Physique">⚛️ Physique</button>
+   <button class="tile" data-topic="Informatique">💻 Informatique</button>
+   <button class="tile" data-topic="Langues">🗣️ Langues</button>
+   <button class="tile" data-topic="Sciences">🔬 Sciences</button>
+   <button class="tile" data-topic="Histoire">🌎 Histoire</button>
   </div>
-  <p class="muted">Organise tes projets, tes idées et tes activités.</p>
-  <input id="noteInput" placeholder="Ajouter une note ou une tâche..." maxlength="300" autocomplete="off">
-  <button onclick="addNote()">Ajouter</button>
+  <div class="result" id="lesson">Choisis un domaine pour commencer.</div>
+ </div>
+</section>
+
+<section id="social">
+ <div class="card">
+  <h1>👥 Réseau social</h1>
+  <p>Partage tes idées avec la communauté.</p>
+  <p class="small">Publication en tant que <b id="postAuthor">Utilisateur</b> (modifiable dans Profil).</p>
+  <textarea id="postText" placeholder="Quoi de neuf ?" maxlength="500"></textarea>
+  <button class="primary" id="publishBtn">Publier</button>
+ </div>
+ <div id="posts"></div>
+</section>
+
+<section id="chat">
+ <div class="card">
+  <h1>💬 Messages privés</h1>
+  <p class="small">Tes messages sont envoyés en tant que <b id="chatFrom">Utilisateur</b> (modifiable dans Profil).</p>
+  <input id="recipient" placeholder="Nom du destinataire" maxlength="40" autocomplete="off">
+  <textarea id="messageText" placeholder="Ton message" maxlength="500"></textarea>
+  <button class="primary" id="sendPrivateBtn">Envoyer</button>
+  <p class="small" id="chatStatus"></p>
+ </div>
+ <div class="card">
+  <h2>Conversation</h2>
+  <div id="messages" class="result" aria-live="polite">Aucune conversation pour le moment.</div>
+  <button class="secondary" id="refreshChatBtn">Actualiser</button>
+ </div>
+</section>
+
+<section id="tools">
+ <div class="card">
+  <h1>🧮 Calculatrice</h1>
+  <input id="calcInput" placeholder="Exemple : 25 * 4 + 10" maxlength="120" autocomplete="off">
+  <button class="primary" id="calcBtn">Calculer</button>
+  <div class="result" id="calcResult">Résultat</div>
+ </div>
+ <div class="card">
+  <h2>📝 Notes &amp; tâches</h2>
+  <p class="small">Enregistrées sur le serveur ALLINONE pour <b id="notesOwner">Utilisateur</b>.</p>
+  <input id="noteInput" placeholder="Ajouter une note..." maxlength="300" autocomplete="off">
+  <button class="primary" id="addNoteBtn">Ajouter</button>
   <ul id="notes" class="notes"></ul>
  </div>
-
- <div class="card">
-  <h3>🧮 Calculatrice</h3>
-  <input id="calcInput" placeholder="Exemple : 25 + 30" maxlength="120" inputmode="text" autocomplete="off">
-  <button onclick="calculate()">Calculer</button>
-  <p id="calcResult" class="answer"></p>
- </div>
 </section>
 
-<!-- SOCIAL -->
-<section id="social" class="hidden">
- <h2>🌍 Réseau social</h2>
+<section id="premium">
  <div class="card">
-  <h3>Créer une publication</h3>
-  <textarea id="postText" placeholder="Quoi de neuf ?" maxlength="500"></textarea>
-  <button onclick="publish()">Publier</button>
- </div>
- <div class="row-between feed-head">
-  <h3>Fil de la communauté</h3>
-  <button class="small" onclick="loadPosts()">Rafraîchir</button>
- </div>
- <div id="posts" class="card">
-  <p class="muted">Chargement du fil...</p>
- </div>
- <p class="muted">Les publications, likes, notes et messages sont enregistrés sur le serveur ALLINONE.</p>
-</section>
-
-<!-- CHAT -->
-<section id="chat" class="hidden">
- <h2>💬 Messages</h2>
- <div class="card">
-  <p>Bienvenue dans ton espace de discussion.</p>
-  <input id="chatTo" placeholder="Nom du destinataire" maxlength="40" autocomplete="off">
-  <textarea id="chatText" placeholder="Écris ton message..." maxlength="500"></textarea>
-  <button onclick="sendMessage()">Envoyer</button>
-  <p id="chatStatus" class="muted"></p>
- </div>
- <div class="row-between feed-head">
-  <h3>Conversation</h3>
-  <button class="small" onclick="loadConversation()">Actualiser</button>
- </div>
- <div id="conversation" class="card">
-  <p class="muted">Saisis un destinataire puis envoie un message pour ouvrir la conversation.</p>
- </div>
-</section>
-
-<!-- PROFILE -->
-<section id="profile" class="hidden">
- <h2>👤 Mon profil</h2>
- <div class="card">
-  <h3 id="profileName">ALLINONE User</h3>
-  <p id="premiumState">Compte : Gratuit</p>
-  <p id="profileStats" class="muted"></p>
-  <label for="userName">Nom affiché</label>
-  <input id="userName" maxlength="40" autocomplete="off">
-  <button onclick="saveName()">Enregistrer</button>
-  <br>
-  <button class="spaced" onclick="show('premium')">Devenir Premium</button>
- </div>
-
- <div class="card">
-  <h3>⚙️ Paramètres</h3>
-  <label for="language">Langue</label>
-  <select id="language" onchange="changeLanguage()">
-   <option value="fr">🇫🇷 Français</option>
-   <option value="en">🇬🇧 English</option>
-   <option value="mg">🇲🇬 Malagasy</option>
-   <option value="es">🇪🇸 Español</option>
-   <option value="de">🇩🇪 Deutsch</option>
-   <option value="pt">🇵🇹 Português</option>
-   <option value="ar">🇸🇦 العربية</option>
-   <option value="zh">🇨🇳 中文</option>
-   <option value="ja">🇯🇵 日本語</option>
-   <option value="sw">🌍 Kiswahili</option>
-  </select>
-
-  <label for="currency">Devise</label>
-  <select id="currency" onchange="updatePrice()">
+  <h1>⭐ ALLINONE Premium</h1>
+  <h2 id="premiumPrice">10 000 MGA</h2>
+  <p>Abonnement : 1 mois (30 jours) après confirmation du paiement.</p>
+  <p class="small" id="priceNote">Le prix de référence est 10 000 MGA. La conversion dans les autres monnaies utilise un taux de change actualisé.</p>
+  <label class="field-label" for="currency">Devise d'affichage</label>
+  <select id="currency">
    <option value="MGA">Madagascar - MGA</option>
    <option value="EUR">France / Europe - EUR</option>
    <option value="USD">USA - USD</option>
@@ -158,54 +186,32 @@
    <option value="ZAR">South Africa - ZAR</option>
    <option value="KES">Kenya - KES</option>
   </select>
+  <p class="small">Fonctions Premium : accès IA amélioré, outils supplémentaires et expérience avancée.</p>
  </div>
-</section>
-
-<!-- PREMIUM -->
-<section id="premium" class="hidden">
- <div class="card premium">
-  <h2>👑 ALLINONE PREMIUM</h2>
-  <div class="price" id="premiumPrice">10 000 MGA</div>
-  <p>Abonnement : 1 mois</p>
-  <p>Accès aux fonctionnalités Premium.</p>
-  <button onclick="show('payment')">S'abonner maintenant</button>
- </div>
- <p id="priceNote" class="muted">Le prix de référence est fixé à 10 000 MGA. La conversion en autres devises est indicative.</p>
-</section>
-
-<!-- PAYMENT -->
-<section id="payment" class="hidden">
- <h2>💳 Paiement</h2>
  <div class="card">
-  <h3>Montant à payer</h3>
-  <h2 id="paymentPrice">10 000 MGA</h2>
-  <p>Durée : 1 mois</p>
-  <hr>
-  <h3>🇲🇬 MVola</h3>
-  <p>Numéro de réception : <b id="mvolaNumber">0344072030</b></p>
-  <p>Montant de référence : 10 000 MGA</p>
-  <p class="muted">
-   MVola est destiné aux paiements depuis Madagascar.
-   Les autres pays nécessitent des moyens de paiement adaptés.
-  </p>
+  <h2>Paiement MVola</h2>
+  <p>À Madagascar : paiement MVola au numéro <b id="mvolaNumber">0344072030</b>.</p>
+  <p class="small">La confirmation du paiement est vérifiée côté serveur par un administrateur avant l'activation Premium. Aucun paiement automatique n'est effectué.</p>
   <input id="mvolaRef" placeholder="Référence de la transaction MVola" maxlength="64" autocomplete="off">
-  <button onclick="declareMvola()">J'ai payé — déclarer mon paiement</button>
-  <p id="paymentResult" class="answer muted"></p>
-  <p class="muted">
-   Le paiement doit être confirmé par un système sécurisé
-   avant l'activation de l'abonnement.
-  </p>
+  <button class="primary" id="declareMvolaBtn">J'ai payé — déclarer mon paiement</button>
+  <p id="paymentResult" class="result">Aucun paiement déclaré.</p>
+  <ul id="paymentsList" class="notes"></ul>
+ </div>
+</section>
+
+<section id="profile">
+ <div class="card">
+  <h1>👤 Mon profil</h1>
+  <p class="small">Le profil est un nom d'affichage stocké par le serveur ALLINONE ; aucun e-mail ni mot de passe n'est enregistré.</p>
+  <input id="profileName" placeholder="Nom affiché" maxlength="40" autocomplete="off">
+  <button class="primary" id="saveProfileBtn">Enregistrer le profil</button>
+  <div id="profileResult" class="result">Chargement du profil...</div>
  </div>
 </section>
 
 </main>
 
-<div class="nav">
- <button class="active" data-section="home" onclick="show('home',this)">🏠 Home</button>
- <button data-section="social" onclick="show('social',this)">🌍 Social</button>
- <button data-section="chat" onclick="show('chat',this)">💬 Chat</button>
- <button data-section="profile" onclick="show('profile',this)">👤 Profil</button>
-</div>
+<footer>ALLINONE GLOBAL · Apprendre · Communiquer · Créer</footer>
 
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
