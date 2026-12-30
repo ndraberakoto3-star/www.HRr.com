@@ -5,8 +5,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { Store } from './server/store.js';
 import { aiStatus, askAI } from './server/services/ai.js';
-import { translateText } from './server/services/translate.js';
-import { airtelStatus, initiateAirtelPayment } from './server/services/payments.js';
+import { translateText, SUPPORTED_LANGUAGES } from './server/services/translate.js';
+import { evaluateExpression } from './server/services/calc.js';
+import { ratesStatus, convertPrice } from './server/services/rates.js';
+import {
+  paymentStatus,
+  normalizeTransactionRef,
+  isPremiumActive,
+  confirmPremium,
+  assertAdminToken,
+} from './server/services/payments.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -46,13 +54,9 @@ export function createApp({ store } = {}) {
       ok: true,
       app: 'ALLINONE',
       ai: { configured: aiStatus().configured, model: aiStatus().model },
-      translate: { provider: 'mymemory', languages: ['fr', 'en', 'mg', 'es'] },
-      payments: {
-        configured: airtelStatus().configured,
-        provider: airtelStatus().provider,
-        amount: airtelStatus().amount,
-        currency: airtelStatus().currency,
-      },
+      translate: { provider: 'mymemory', languages: SUPPORTED_LANGUAGES },
+      rates: ratesStatus(),
+      payments: paymentStatus(),
     });
   });
 
@@ -161,7 +165,8 @@ export function createApp({ store } = {}) {
     const user = currentStore.data.users[name];
     return {
       name,
-      premium: Boolean(user?.premium),
+      premium: isPremiumActive(user),
+      premiumUntil: user?.premiumUntil || null,
       stats: {
         posts: currentStore.data.posts.filter((post) => post.author === name).length,
         notes: currentStore.data.notes.filter((note) => note.owner === name).length,
@@ -180,22 +185,83 @@ export function createApp({ store } = {}) {
   // ---------- Traduction ----------
   api.post('/translate', async (req, res) => {
     const text = requireText(req.body?.text, 'texte', { max: 500 });
-    const from = requireText(req.body?.from ?? 'fr', 'langue source', { max: 5 });
+    const from = requireText(req.body?.from ?? 'auto', 'langue source', { max: 8 });
     const to = requireText(req.body?.to ?? 'en', 'langue cible', { max: 5 });
-    if (from === to) throw badRequest('Choisis deux langues différentes.', 'translation_same_language');
     const result = await translateText({ text, from, to });
     res.json({ text, ...result });
   });
 
-  // ---------- Premium / paiement ----------
-  api.post('/payments/airtel', async (req, res) => {
-    const name = requireText(req.body?.name ?? 'Utilisateur', 'nom', { max: 40 });
-    const msisdn = requireText(req.body?.msisdn, 'numéro Airtel Money', { max: 20 });
-    if (msisdn.replace(/\D/g, '').length < 9) {
-      throw badRequest('Numéro Airtel Money invalide (au moins 9 chiffres).', 'payments_bad_msisdn');
-    }
-    const result = await initiateAirtelPayment({ name, msisdn });
+  // ---------- Calculatrice ----------
+  api.post('/calc', (req, res) => {
+    const expression = requireText(req.body?.expression, 'calcul', { max: 120 });
+    res.json({ expression, result: evaluateExpression(expression) });
+  });
+
+  // ---------- Conversion de devise ----------
+  api.get('/rates', async (req, res) => {
+    const currency = requireText(req.query.currency ?? 'MGA', 'devise', { max: 3 }).toUpperCase();
+    const result = await convertPrice(currency);
     res.json(result);
+  });
+
+  // ---------- Premium / paiement MVola ----------
+  api.get('/payments/mvola', (req, res) => {
+    const name = requireText(req.query.name, 'nom', { max: 40 });
+    const payments = store.data.payments
+      .filter((payment) => payment.name === name)
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+    res.json({ payments, config: paymentStatus() });
+  });
+
+  // Déclare un paiement MVola : aucun abonnement n'est activé à cette étape.
+  api.post('/payments/mvola/declare', async (req, res) => {
+    const name = requireText(req.body?.name ?? 'Utilisateur', 'nom', { max: 40 });
+    const transactionRef = normalizeTransactionRef(req.body?.transaction_ref);
+    const duplicate = store.data.payments.some(
+      (payment) => payment.transaction_ref.toLowerCase() === transactionRef.toLowerCase(),
+    );
+    if (duplicate) {
+      throw badRequest('Cette référence de transaction est déjà enregistrée.', 'payments_duplicate_reference');
+    }
+    const config = paymentStatus();
+    const payment = {
+      id: randomUUID(),
+      name,
+      transaction_ref: transactionRef,
+      amount: config.amount,
+      currency: config.currency,
+      status: 'pending_confirmation',
+      createdAt: new Date().toISOString(),
+      confirmedAt: null,
+    };
+    store.data.payments.push(payment);
+    await store.persist();
+    res.status(201).json({
+      payment,
+      message: `Paiement déclaré avec la référence ${transactionRef}. L'abonnement Premium sera activé après confirmation du paiement par le système sécurisé.`,
+    });
+  });
+
+  // Confirmation réservée à l'administrateur (en-tête x-admin-token).
+  api.post('/payments/mvola/confirm', async (req, res) => {
+    assertAdminToken(req.get('x-admin-token'));
+    const id = requireText(req.body?.id, 'paiement', { max: 64 });
+    const payment = store.data.payments.find((item) => item.id === id);
+    if (!payment) throw notFound('Paiement introuvable.', 'payments_not_found');
+    if (payment.status === 'confirmed') {
+      res.json({ payment, already_confirmed: true });
+      return;
+    }
+    payment.status = 'confirmed';
+    payment.confirmedAt = new Date().toISOString();
+    const existing = store.data.users[payment.name] || { name: payment.name, premium: false };
+    store.data.users[payment.name] = {
+      ...confirmPremium(existing, new Date(payment.confirmedAt)),
+      name: payment.name,
+      updatedAt: payment.confirmedAt,
+    };
+    await store.persist();
+    res.json({ payment, profile: buildProfile(store, payment.name) });
   });
 
   app.use('/api', api);
