@@ -73,7 +73,7 @@ function buildSystemPrompt(language, hasHistory) {
   const label = LANGUAGE_LABELS[language];
   return [
     "Tu es l'assistant IA de l'application ALLINONE (réseau social, messagerie, traduction, notes, calculatrice, conversion de devise et abonnement Premium via MVola).",
-    'Réponds de façon claire, utile et concise. Si tu ne sais pas ou si une information doit être vérifiée, dis-le honnêtement au lieu d'inventer.',
+    "Réponds de façon claire, utile et concise. Si tu ne sais pas ou si une information doit être vérifiée, dis-le honnêtement au lieu d'inventer.",
     "Tu prends en charge le français, le malgache et l'anglais.",
     `Langue de réponse pour cette question : ${label} (${language}). Réponds exclusivement dans cette langue.`,
     hasHistory ? "La conversation précédente est fournie : tiens-en compte pour rester cohérent." : 'Il s\'agit du premier échange de la conversation.',
