@@ -46,6 +46,17 @@ test('la page HTML ALLINONE GLOBAL est servie', async () => {
   assert.match(html, /MVola/);
 });
 
+test('la page /espace.html (ALLINONE GLOBAL v5.0) est servie et reliée depuis l’accueil', async () => {
+  const res = await fetch(base + '/espace.html');
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /Bienvenue sur ALLINONE/);
+  assert.match(html, /ALLINONE_GLOBAL_V5/);
+
+  const home = await (await fetch(base + '/')).text();
+  assert.match(home, /\/espace\.html/);
+});
+
 test('/api/health expose IA, traduction, devises et paiement MVola', async () => {
   const { status, data } = await call('GET', '/api/health');
   assert.equal(status, 200);

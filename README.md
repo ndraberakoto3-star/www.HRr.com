@@ -6,6 +6,13 @@ calculatrice, conversion de devise et abonnement Premium (MVola).
 - **Serveur** : Node.js + Express 5, stockage JSON (`data/db.json`, chemin surchargeable par `DATA_FILE`).
 - **Client** : HTML/CSS/JS léger servi par le serveur ; `npm run build` copie `public/` vers `dist/`.
 
+## Pages
+
+- `/` : application principale (réseau social, assistant IA, traduction, notes, Premium MVola).
+- `/espace.html` : ALLINONE GLOBAL v5.0 — espace personnel hors-ligne (recherche, historique,
+  tâches, notes, agenda, budget, calculatrice, conversion de longueur, dictionnaire, paramètres
+  FR/MG/EN), données conservées en `localStorage`.
+
 ## Lancer localement
 
 ```bash
