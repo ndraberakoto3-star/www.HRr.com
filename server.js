@@ -45,6 +45,21 @@ export function createApp({ store } = {}) {
 
   const app = express();
   app.disable('x-powered-by');
+
+  // ---------- En-têtes de sécurité ----------
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'same-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    );
+    if (req.path.startsWith('/api/')) res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
+
   app.use(express.json({ limit: '100kb' }));
 
   const api = express.Router();
@@ -185,6 +200,22 @@ export function createApp({ store } = {}) {
     res.json({ question, ...result });
   });
 
+  // Endpoint public utilisé par l'interface : { reply: "..." }.
+  // La clé fournisseur reste côté serveur (LLM_API_KEY), jamais renvoyée au client.
+  api.post('/chat', async (req, res) => {
+    const message = requireText(req.body?.message, 'message', { max: 600 });
+    const result = await askAI(message, {
+      language: req.body?.language ?? 'auto',
+      history: req.body?.history,
+    });
+    res.json({
+      reply: result.answer,
+      model: result.model,
+      provider: result.provider,
+      language: result.language,
+    });
+  });
+
   // ---------- Traduction ----------
   api.post('/translate', async (req, res) => {
     const text = requireText(req.body?.text, 'texte', { max: 500 });
@@ -267,11 +298,11 @@ export function createApp({ store } = {}) {
     res.json({ payment, profile: buildProfile(store, payment.name) });
   });
 
-  app.use('/api', api);
-
   api.use((req, res) => {
     res.status(404).json({ error: 'Endpoint inconnu.', code: 'unknown_endpoint' });
   });
+
+  app.use('/api', api);
 
   // ---------- Client statique ----------
   const distDir = path.join(ROOT, 'dist');

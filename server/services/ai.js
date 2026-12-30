@@ -3,12 +3,19 @@ const DEFAULT_MODEL = 'gpt-4o-mini';
 const TIMEOUT_MS = 30000;
 
 /** Langues gérées explicitement par l'assistant. */
-export const SUPPORTED_LANGUAGES = ['fr', 'mg', 'en'];
+export const SUPPORTED_LANGUAGES = ['fr', 'mg', 'en', 'es', 'de', 'pt', 'ar', 'zh', 'ja', 'sw'];
 
 const LANGUAGE_LABELS = {
   fr: 'français',
   mg: 'malgache',
   en: 'anglais',
+  es: 'espagnol',
+  de: 'allemand',
+  pt: 'portugais',
+  ar: 'arabe',
+  zh: 'chinois',
+  ja: 'japonais',
+  sw: 'swahili',
 };
 
 const DETECTION_MARKERS = {
@@ -32,19 +39,21 @@ const DETECTION_MARKERS = {
   ],
 };
 
+const DETECTABLE_LANGUAGES = ['fr', 'mg', 'en'];
+
 function detectLanguage(text) {
   const tokens = String(text).toLowerCase().split(/[^a-zà-ÿ']+/i).filter(Boolean);
   const scores = { fr: 0, mg: 0, en: 0 };
   for (const token of tokens) {
-    for (const lang of SUPPORTED_LANGUAGES) {
+    for (const lang of DETECTABLE_LANGUAGES) {
       if (DETECTION_MARKERS[lang].includes(token)) scores[lang] += 1;
     }
   }
-  const best = SUPPORTED_LANGUAGES.reduce((winner, lang) => (scores[lang] > scores[winner] ? lang : winner), 'fr');
+  const best = DETECTABLE_LANGUAGES.reduce((winner, lang) => (scores[lang] > scores[winner] ? lang : winner), 'fr');
   return scores[best] > 0 ? best : 'fr';
 }
 
-/** Résout la langue de réponse : explicite (fr/mg/en) sinon détection automatique. */
+/** Résout la langue de réponse : explicite (langue prise en charge) sinon détection automatique. */
 function resolveLanguage(question, requested) {
   const wanted = String(requested ?? 'auto').trim().toLowerCase();
   if (!wanted || wanted === 'auto') return detectLanguage(question);
@@ -74,7 +83,7 @@ function buildSystemPrompt(language, hasHistory) {
   return [
     "Tu es l'assistant IA de l'application ALLINONE (réseau social, messagerie, traduction, notes, calculatrice, conversion de devise et abonnement Premium via MVola).",
     "Réponds de façon claire, utile et concise. Si tu ne sais pas ou si une information doit être vérifiée, dis-le honnêtement au lieu d'inventer.",
-    "Tu prends en charge le français, le malgache et l'anglais.",
+    "Tu prends en charge le français, le malgache et l'anglais, ainsi que d'autres langues lorsqu'elles sont demandées explicitement.",
     `Langue de réponse pour cette question : ${label} (${language}). Réponds exclusivement dans cette langue.`,
     hasHistory ? "La conversation précédente est fournie : tiens-en compte pour rester cohérent." : 'Il s\'agit du premier échange de la conversation.',
   ].join(' ');
@@ -211,5 +220,5 @@ export async function askAI(question, { language, history } = {}) {
     throw error;
   }
 
-  return { answer, model, provider: endpoint.host, language: resolvedLanguage };
+  return { answer, reply: answer, model, provider: endpoint.host, language: resolvedLanguage };
 }
