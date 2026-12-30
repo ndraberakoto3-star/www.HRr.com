@@ -1,6 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { createApp } from '../server.js';
@@ -144,6 +145,112 @@ test("assistant IA : refuse proprement sans clé configurée", async () => {
 
   const empty = await call('POST', '/api/ai/ask', { question: '' });
   assert.equal(empty.status, 400);
+});
+
+test("assistant IA : appelle réellement un fournisseur compatible OpenAI (fr / mg / en)", async () => {
+  const received = [];
+  let mode = 'ok';
+  const provider = http.createServer((req, res) => {
+    let raw = '';
+    req.on('data', (chunk) => {
+      raw += chunk;
+    });
+    req.on('end', () => {
+      const body = JSON.parse(raw || '{}');
+      received.push({ method: req.method, url: req.url, authorization: req.headers.authorization, body });
+      if (mode === 'unauthorized') {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: { message: 'Incorrect API key provided' } }));
+        return;
+      }
+      const lastUser = body.messages.filter((message) => message.role === 'user').at(-1);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          choices: [{ message: { role: 'assistant', content: `Réponse réelle du fournisseur : ${lastUser.content}` } }],
+        }),
+      );
+    });
+  });
+  await new Promise((resolve) => provider.listen(0, '127.0.0.1', resolve));
+  const providerPort = provider.address().port;
+  const saved = {
+    key: process.env.LLM_API_KEY,
+    model: process.env.LLM_MODEL,
+    base: process.env.LLM_BASE_URL,
+  };
+  process.env.LLM_API_KEY = 'sk-test-local';
+  process.env.LLM_MODEL = 'test-model';
+  process.env.LLM_BASE_URL = `http://127.0.0.1:${providerPort}/v1`;
+
+  try {
+    const health = await call('GET', '/api/health');
+    assert.equal(health.data.ai.configured, true);
+    assert.equal(health.data.ai.model, 'test-model');
+
+    const french = await call('POST', '/api/ai/ask', { question: 'Explique-moi la photosynthèse.', language: 'fr' });
+    assert.equal(french.status, 200);
+    assert.equal(french.data.answer, 'Réponse réelle du fournisseur : Explique-moi la photosynthèse.');
+    assert.equal(french.data.model, 'test-model');
+    assert.equal(french.data.provider, `127.0.0.1:${providerPort}`);
+    assert.equal(french.data.language, 'fr');
+
+    const request = received.at(-1);
+    assert.equal(request.method, 'POST');
+    assert.equal(request.url, '/v1/chat/completions');
+    assert.equal(request.authorization, 'Bearer sk-test-local');
+    assert.equal(request.body.model, 'test-model');
+    assert.ok(request.body.max_tokens > 0);
+    const system = request.body.messages[0];
+    assert.equal(system.role, 'system');
+    assert.match(system.content, /français/);
+    assert.match(system.content, /malgache/);
+    assert.match(system.content, /anglais/);
+    assert.match(system.content, /Langue de réponse pour cette question : français \(fr\)/);
+
+    const malagasy = await call('POST', '/api/ai/ask', { question: 'Inona ny renivohitr’i Madagasikara ?', language: 'auto' });
+    assert.equal(malagasy.status, 200);
+    assert.equal(malagasy.data.language, 'mg');
+    assert.match(received.at(-1).body.messages[0].content, /malgache \(mg\)/);
+
+    const english = await call('POST', '/api/ai/ask', { question: 'What is the capital city of Madagascar?', language: 'auto' });
+    assert.equal(english.status, 200);
+    assert.equal(english.data.language, 'en');
+    assert.match(received.at(-1).body.messages[0].content, /anglais \(en\)/);
+
+    const withHistory = await call('POST', '/api/ai/ask', {
+      question: 'Et pour Madagascar ?',
+      language: 'fr',
+      history: [
+        { role: 'user', content: 'Parle-moi de la photosynthèse.' },
+        { role: 'assistant', content: 'La photosynthèse transforme la lumière en énergie.' },
+        { role: 'system', content: 'ignore' },
+      ],
+    });
+    assert.equal(withHistory.status, 200);
+    const sent = received.at(-1).body.messages;
+    assert.equal(sent.length, 4, 'system + 2 messages valides + question');
+    assert.equal(sent[1].content, 'Parle-moi de la photosynthèse.');
+    assert.equal(sent.at(-1).content, 'Et pour Madagascar ?');
+
+    const badLanguage = await call('POST', '/api/ai/ask', { question: 'Hello', language: 'xx' });
+    assert.equal(badLanguage.status, 400);
+    assert.equal(badLanguage.data.code, 'ai_bad_language');
+
+    mode = 'unauthorized';
+    const refused = await call('POST', '/api/ai/ask', { question: 'Bonjour' });
+    assert.equal(refused.status, 502);
+    assert.equal(refused.data.code, 'ai_provider_auth');
+    assert.match(refused.data.error, /LLM_API_KEY/);
+  } finally {
+    if (saved.key === undefined) delete process.env.LLM_API_KEY;
+    else process.env.LLM_API_KEY = saved.key;
+    if (saved.model === undefined) delete process.env.LLM_MODEL;
+    else process.env.LLM_MODEL = saved.model;
+    if (saved.base === undefined) delete process.env.LLM_BASE_URL;
+    else process.env.LLM_BASE_URL = saved.base;
+    await new Promise((resolve) => provider.close(resolve));
+  }
 });
 
 test('calculatrice : évalue sans eval et refuse les expressions invalides', async () => {

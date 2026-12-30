@@ -26,7 +26,7 @@ npm test           # tests API (node --test)
 | PATCH/DELETE | `/api/notes/:id` | Cocher / supprimer une note (`owner`) |
 | GET/POST | `/api/messages` | Messagerie entre utilisateurs |
 | GET/POST | `/api/profile` | Profil, statut Premium et statistiques |
-| POST | `/api/ai/ask` | Assistant IA (via `LLM_API_KEY`) |
+| POST | `/api/ai/ask` | Assistant IA réel (compatible OpenAI) : `{ question, language?, history? }`, langues `fr`, `mg`, `en` ou `auto` |
 | POST | `/api/translate` | Traduction réelle MyMemory (10 langues, source `auto`) |
 | POST | `/api/calc` | Calculatrice arithmétique sécurisée (sans `eval`) |
 | GET | `/api/rates?currency=EUR` | Conversion du prix de référence 10 000 MGA (open.er-api.com) |
@@ -38,12 +38,30 @@ npm test           # tests API (node --test)
 
 | Variable | Rôle |
 | --- | --- |
-| `LLM_API_KEY` | Active l'assistant IA (sinon 503 explicite `ai_not_configured`) |
-| `LLM_MODEL`, `LLM_BASE_URL` | Optionnels, modèle / endpoint compatible OpenAI |
+| `LLM_API_KEY` | Clé du fournisseur compatible OpenAI — active l'assistant IA (sinon 503 explicite `ai_not_configured`) |
+| `LLM_MODEL` | Optionnel, modèle appelé (défaut `gpt-4o-mini`) |
+| `LLM_BASE_URL` | Optionnel, endpoint compatible OpenAI (défaut `https://api.openai.com/v1`) |
 | `PAYMENT_ADMIN_TOKEN` | Jeton pour confirmer un paiement MVola (`/api/payments/mvola/confirm`) |
 | `MVOLA_RECEIVING_NUMBER` | Optionnel, numéro de réception MVola (défaut `0344072030`) |
 
 La traduction (MyMemory) et la conversion de devise (open.er-api.com) fonctionnent sans clé.
+
+## Assistant IA
+
+Le serveur appelle `${LLM_BASE_URL}/chat/completions` avec `Authorization: Bearer $LLM_API_KEY`
+et le modèle `LLM_MODEL` : toute réponse affichée vient du fournisseur, sans simulation.
+
+- Langues : français (`fr`), malgache (`mg`), anglais (`en`). Le client envoie la langue
+  de l'interface (`language`), sinon `auto` détecte la langue de la question ; la réponse
+  est toujours produite dans cette langue.
+- Contexte : le client transmet les 6 derniers échanges (`history`), le serveur ignore
+  tout rôle autre que `user`/`assistant`.
+- Erreurs explicites : 401/403 → `ai_provider_auth` (vérifier `LLM_API_KEY`),
+  404 → `ai_provider_model` (vérifier `LLM_MODEL` / `LLM_BASE_URL`),
+  429 → `ai_provider_quota` (limite ou crédit fournisseur).
+- Compatibilité : si le modèle refuse `max_tokens`, le serveur réessaie avec
+  `max_completion_tokens`.
+
 
 ## Paiement MVola
 
