@@ -183,7 +183,7 @@ test("assistant IA : appelle réellement un fournisseur compatible OpenAI (fr / 
       );
     });
   });
-  await new Promise((resolve) => provider.listen(0, '127.0.0.1', resolve));
+  await new Promise((resolve) => provider.listen(0, '0.0.0.0', resolve));
   const providerPort = provider.address().port;
   const saved = {
     key: process.env.LLM_API_KEY,
