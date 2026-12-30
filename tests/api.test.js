@@ -17,7 +17,7 @@ before(async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'allinone-test-'));
   const store = await new Store(path.join(dir, 'db.json')).init();
   const app = createApp({ store });
-  server = app.listen(0, '127.0.0.1');
+  server = app.listen(0, '0.0.0.0');
   await new Promise((resolve) => server.once('listening', resolve));
   base = `http://127.0.0.1:${server.address().port}`;
 });
